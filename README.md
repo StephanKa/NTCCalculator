@@ -27,6 +27,26 @@ Install the executable and headers after building with
 `cmake --install <build-directory> --prefix <install-directory>`. When enabled,
 the test executable is also installed.
 
+## Development and CI
+
+The Linux CMake presets cover GCC 14–16 and Clang 20–23 in Debug and Release.
+Clang presets use the matching version of libc++ and libc++abi for C++23
+library support. For example:
+
+```sh
+cmake --preset clang-22-debug
+cmake --build --preset clang-22-debug
+ctest --preset clang-22-debug
+cmake --install build/debug/clang-22-debug --prefix install
+```
+
+CI additionally runs MSVC 2022 and an AddressSanitizer/UndefinedBehaviorSanitizer
+build, uploads CTest results, and tests both Docker images. It pins CMake 4.5.1,
+Conan 2.36.0, and the Conan CMake provider; `uv` installs the Python-distributed
+tools. The Ubuntu toolchain PPA supplies GCC, and apt.llvm.org supplies Clang
+and libc++ (the 20 and 21 repositories are archived). Local presets belong in
+the ignored `CMakeUserPresets.json`.
+
 ## Examples
 
 ### Configuration

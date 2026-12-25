@@ -1,9 +1,9 @@
 {
   "version": 6,
   "cmakeMinimumRequired": {
-    "major": 3,
-    "minor": 25,
-    "patch": 3
+    "major": 4,
+    "minor": 0,
+    "patch": 0
   },
   "configurePresets": [
     {
@@ -13,11 +13,7 @@
       "binaryDir": "${sourceDir}/build/debug/${presetName}",
       "displayName": "Base preset for Debug builds",
       "cacheVariables": {
-        "ENABLE_COVERAGE": "ON",
-        "ENABLE_SANITIZER_ADDRESS": "ON",
-        "ENABLE_SANITIZER_LEAK": "ON",
-        "ENABLE_SANITIZER_UNDEFINED_BEHAVIOR": "ON",
-        "ENABLE_SANITIZER_MEMORY": "ON"
+        "CMAKE_BUILD_TYPE": "Debug"
       }
     },
     {
@@ -27,392 +23,16 @@
       "binaryDir": "${sourceDir}/build/release/${presetName}",
       "displayName": "Base preset for Release builds",
       "cacheVariables": {
-        "ENABLE_COVERAGE": "ON",
-        "ENABLE_SANITIZER_ADDRESS": "ON",
-        "ENABLE_SANITIZER_LEAK": "ON",
-        "ENABLE_SANITIZER_UNDEFINED_BEHAVIOR": "ON",
-        "ENABLE_SANITIZER_MEMORY": "ON"
+        "CMAKE_BUILD_TYPE": "Release"
       }
-    },
-    {
-      "name": "clang-13-debug",
-      "inherits": "debug-base",
-      "displayName": "Preset for clang 13 debug build",
-      "environment": {
-        "CXX": "clang++-13",
-        "CC": "clang-13"
-      },
-      "cacheVariables": {}
-    },
-    {
-      "name": "clang-13-release",
-      "inherits": "release-base",
-      "displayName": "Preset for clang 13 release build",
-      "environment": {
-        "CXX": "clang++-13",
-        "CC": "clang-13"
-      },
-      "cacheVariables": {}
-    },
-    {
-      "name": "clang-14-debug",
-      "inherits": "debug-base",
-      "displayName": "Preset for clang 14 debug build",
-      "environment": {
-        "CXX": "clang++-14",
-        "CC": "clang-14"
-      },
-      "cacheVariables": {}
-    },
-    {
-      "name": "clang-14-release",
-      "inherits": "release-base",
-      "displayName": "Preset for clang 14 release build",
-      "environment": {
-        "CXX": "clang++-14",
-        "CC": "clang-14"
-      },
-      "cacheVariables": {}
-    },
-    {
-      "name": "clang-15-debug",
-      "inherits": "debug-base",
-      "displayName": "Preset for clang 15 debug build",
-      "environment": {
-        "CXX": "clang++-15",
-        "CC": "clang-15"
-      },
-      "cacheVariables": {}
-    },
-    {
-      "name": "clang-15-release",
-      "inherits": "release-base",
-      "displayName": "Preset for clang 15 release build",
-      "environment": {
-        "CXX": "clang++-15",
-        "CC": "clang-15"
-      },
-      "cacheVariables": {}
-    },
-    {
-      "name": "clang-16-debug",
-      "inherits": "debug-base",
-      "displayName": "Preset for clang 16 debug build",
-      "environment": {
-        "CXX": "clang++-16",
-        "CC": "clang-16"
-      },
-      "cacheVariables": {}
-    },
-    {
-      "name": "clang-16-release",
-      "inherits": "release-base",
-      "displayName": "Preset for clang 16 release build",
-      "environment": {
-        "CXX": "clang++-16",
-        "CC": "clang-16"
-      },
-      "cacheVariables": {}
-    },
-    {
-      "name": "clang-17-debug",
-      "inherits": "debug-base",
-      "displayName": "Preset for clang 17 debug build",
-      "environment": {
-        "CXX": "clang++-17",
-        "CC": "clang-17"
-      },
-      "cacheVariables": {}
-    },
-    {
-      "name": "clang-17-release",
-      "inherits": "release-base",
-      "displayName": "Preset for clang 17 release build",
-      "environment": {
-        "CXX": "clang++-17",
-        "CC": "clang-17"
-      },
-      "cacheVariables": {}
-    },
-    {
-      "name": "clang-18-debug",
-      "inherits": "debug-base",
-      "displayName": "Preset for clang 18 debug build",
-      "environment": {
-        "CXX": "clang++-18",
-        "CC": "clang-18"
-      },
-      "cacheVariables": {}
-    },
-    {
-      "name": "clang-18-release",
-      "inherits": "release-base",
-      "displayName": "Preset for clang 18 release build",
-      "environment": {
-        "CXX": "clang++-18",
-        "CC": "clang-18"
-      },
-      "cacheVariables": {}
-    },
-    {
-      "name": "clang-19-debug",
-      "inherits": "debug-base",
-      "displayName": "Preset for clang 19 debug build",
-      "environment": {
-        "CXX": "clang++-19",
-        "CC": "clang-19"
-      },
-      "cacheVariables": {}
-    },
-    {
-      "name": "clang-19-release",
-      "inherits": "release-base",
-      "displayName": "Preset for clang 19 release build",
-      "environment": {
-        "CXX": "clang++-19",
-        "CC": "clang-19"
-      },
-      "cacheVariables": {}
-    },
-    {
-      "name": "clang-13-debug-static-analysis",
-      "inherits": "debug-base",
-      "displayName": "Preset for clang 13 debug - Static-Analysis build",
-      "environment": {
-        "CXX": "clang++-13",
-        "CC": "clang-13"
-      },
-      "cacheVariables": {
-        "ENABLE_CPPCHECK": "ON",
-        "ENABLE_CLANG_TIDY": "ON",
-        "ENABLE_INCLUDE_WHAT_YOU_USE": "ON",
-        "ENABLE_COVERAGE": "ON",
-        "ENABLE_SANITIZER_ADDRESS": "OFF",
-        "ENABLE_SANITIZER_LEAK": "OFF",
-        "ENABLE_SANITIZER_UNDEFINED_BEHAVIOR": "OFF",
-        "ENABLE_SANITIZER_MEMORY": "OFF"
-      }
-    },
-    {
-      "name": "clang-14-debug-static-analysis",
-      "inherits": "debug-base",
-      "displayName": "Preset for clang 14 debug - Static-Analysis build",
-      "environment": {
-        "CXX": "clang++-14",
-        "CC": "clang-14"
-      },
-      "cacheVariables": {
-        "ENABLE_CPPCHECK": "ON",
-        "ENABLE_CLANG_TIDY": "ON",
-        "ENABLE_INCLUDE_WHAT_YOU_USE": "ON",
-        "ENABLE_COVERAGE": "ON",
-        "ENABLE_SANITIZER_ADDRESS": "OFF",
-        "ENABLE_SANITIZER_LEAK": "OFF",
-        "ENABLE_SANITIZER_UNDEFINED_BEHAVIOR": "OFF",
-        "ENABLE_SANITIZER_MEMORY": "OFF"
-      }
-    },
-    {
-      "name": "clang-15-debug-static-analysis",
-      "inherits": "debug-base",
-      "displayName": "Preset for clang 15 debug - Static-Analysis build",
-      "environment": {
-        "CXX": "clang++-15",
-        "CC": "clang-15"
-      },
-      "cacheVariables": {
-        "ENABLE_CPPCHECK": "ON",
-        "ENABLE_CLANG_TIDY": "ON",
-        "ENABLE_INCLUDE_WHAT_YOU_USE": "ON",
-        "ENABLE_COVERAGE": "ON",
-        "ENABLE_SANITIZER_ADDRESS": "OFF",
-        "ENABLE_SANITIZER_LEAK": "OFF",
-        "ENABLE_SANITIZER_UNDEFINED_BEHAVIOR": "OFF",
-        "ENABLE_SANITIZER_MEMORY": "OFF"
-      }
-    },
-    {
-      "name": "clang-16-debug-static-analysis",
-      "inherits": "debug-base",
-      "displayName": "Preset for clang 16 debug - Static-Analysis build",
-      "environment": {
-        "CXX": "clang++-16",
-        "CC": "clang-16"
-      },
-      "cacheVariables": {
-        "ENABLE_CPPCHECK": "ON",
-        "ENABLE_CLANG_TIDY": "ON",
-        "ENABLE_INCLUDE_WHAT_YOU_USE": "ON",
-        "ENABLE_COVERAGE": "ON",
-        "ENABLE_SANITIZER_ADDRESS": "OFF",
-        "ENABLE_SANITIZER_LEAK": "OFF",
-        "ENABLE_SANITIZER_UNDEFINED_BEHAVIOR": "OFF",
-        "ENABLE_SANITIZER_MEMORY": "OFF"
-      }
-    },
-    {
-      "name": "clang-17-debug-static-analysis",
-      "inherits": "debug-base",
-      "displayName": "Preset for clang 17 debug - Static-Analysis build",
-      "environment": {
-        "CXX": "clang++-17",
-        "CC": "clang-17"
-      },
-      "cacheVariables": {
-        "ENABLE_CPPCHECK": "ON",
-        "ENABLE_CLANG_TIDY": "ON",
-        "ENABLE_INCLUDE_WHAT_YOU_USE": "ON",
-        "ENABLE_COVERAGE": "ON",
-        "ENABLE_SANITIZER_ADDRESS": "OFF",
-        "ENABLE_SANITIZER_LEAK": "OFF",
-        "ENABLE_SANITIZER_UNDEFINED_BEHAVIOR": "OFF",
-        "ENABLE_SANITIZER_MEMORY": "OFF"
-      }
-    },
-    {
-      "name": "clang-18-debug-static-analysis",
-      "inherits": "debug-base",
-      "displayName": "Preset for clang 18 debug - Static-Analysis build",
-      "environment": {
-        "CXX": "clang++-18",
-        "CC": "clang-18"
-      },
-      "cacheVariables": {
-        "ENABLE_CPPCHECK": "ON",
-        "ENABLE_CLANG_TIDY": "ON",
-        "ENABLE_INCLUDE_WHAT_YOU_USE": "ON",
-        "ENABLE_COVERAGE": "ON",
-        "ENABLE_SANITIZER_ADDRESS": "OFF",
-        "ENABLE_SANITIZER_LEAK": "OFF",
-        "ENABLE_SANITIZER_UNDEFINED_BEHAVIOR": "OFF",
-        "ENABLE_SANITIZER_MEMORY": "OFF"
-      }
-    },
-    {
-      "name": "clang-19-debug-static-analysis",
-      "inherits": "debug-base",
-      "displayName": "Preset for clang 19 debug - Static-Analysis build",
-      "environment": {
-        "CXX": "clang++-19",
-        "CC": "clang-19"
-      },
-      "cacheVariables": {
-        "ENABLE_CPPCHECK": "ON",
-        "ENABLE_CLANG_TIDY": "ON",
-        "ENABLE_INCLUDE_WHAT_YOU_USE": "ON",
-        "ENABLE_COVERAGE": "ON",
-        "ENABLE_SANITIZER_ADDRESS": "OFF",
-        "ENABLE_SANITIZER_LEAK": "OFF",
-        "ENABLE_SANITIZER_UNDEFINED_BEHAVIOR": "OFF",
-        "ENABLE_SANITIZER_MEMORY": "OFF"
-      }
-    },
-    {
-      "name": "clang-20-debug-static-analysis",
-      "inherits": "debug-base",
-      "displayName": "Preset for clang 20 debug - Static-Analysis build",
-      "environment": {
-        "CXX": "clang++-20",
-        "CC": "clang-20"
-      },
-      "cacheVariables": {
-        "ENABLE_CPPCHECK": "ON",
-        "ENABLE_CLANG_TIDY": "ON",
-        "ENABLE_INCLUDE_WHAT_YOU_USE": "ON",
-        "ENABLE_COVERAGE": "ON",
-        "ENABLE_SANITIZER_ADDRESS": "OFF",
-        "ENABLE_SANITIZER_LEAK": "OFF",
-        "ENABLE_SANITIZER_UNDEFINED_BEHAVIOR": "OFF",
-        "ENABLE_SANITIZER_MEMORY": "OFF"
-      }
-    },
-    {
-      "name": "gcc-10-debug",
-      "inherits": "debug-base",
-      "displayName": "Preset for gcc 10 debug build",
-      "environment": {
-        "CXX": "g++-10",
-        "CC": "gcc-10"
-      },
-      "cacheVariables": {}
-    },
-    {
-      "name": "gcc-10-release",
-      "inherits": "release-base",
-      "displayName": "Preset for gcc 10 release build",
-      "environment": {
-        "CXX": "g++-10",
-        "CC": "gcc-10"
-      },
-      "cacheVariables": {}
-    },
-    {
-      "name": "gcc-11-debug",
-      "inherits": "debug-base",
-      "displayName": "Preset for gcc 11 debug build",
-      "environment": {
-        "CXX": "g++-11",
-        "CC": "gcc-11"
-      },
-      "cacheVariables": {}
-    },
-    {
-      "name": "gcc-11-release",
-      "inherits": "release-base",
-      "displayName": "Preset for gcc 11 release build",
-      "environment": {
-        "CXX": "g++-11",
-        "CC": "gcc-11"
-      },
-      "cacheVariables": {}
-    },
-    {
-      "name": "gcc-12-debug",
-      "inherits": "debug-base",
-      "displayName": "Preset for gcc 12 debug build",
-      "environment": {
-        "CXX": "g++-12",
-        "CC": "gcc-12"
-      },
-      "cacheVariables": {}
-    },
-    {
-      "name": "gcc-12-release",
-      "inherits": "release-base",
-      "displayName": "Preset for gcc 12 release build",
-      "environment": {
-        "CXX": "g++-12",
-        "CC": "gcc-12"
-      },
-      "cacheVariables": {}
-    },
-    {
-      "name": "gcc-13-debug",
-      "inherits": "debug-base",
-      "displayName": "Preset for gcc 13 debug build",
-      "environment": {
-        "CXX": "g++-13",
-        "CC": "gcc-13"
-      },
-      "cacheVariables": {}
-    },
-    {
-      "name": "gcc-13-release",
-      "inherits": "release-base",
-      "displayName": "Preset for gcc 13 release build",
-      "environment": {
-        "CXX": "g++-13",
-        "CC": "gcc-13"
-      },
-      "cacheVariables": {}
     },
     {
       "name": "gcc-14-debug",
       "inherits": "debug-base",
       "displayName": "Preset for gcc 14 debug build",
       "environment": {
-        "CXX": "g++-14",
-        "CC": "gcc-14"
+        "CC": "gcc-14",
+        "CXX": "g++-14"
       },
       "cacheVariables": {}
     },
@@ -421,10 +41,226 @@
       "inherits": "release-base",
       "displayName": "Preset for gcc 14 release build",
       "environment": {
-        "CXX": "g++-14",
-        "CC": "gcc-14"
+        "CC": "gcc-14",
+        "CXX": "g++-14"
       },
       "cacheVariables": {}
+    },
+    {
+      "name": "gcc-15-debug",
+      "inherits": "debug-base",
+      "displayName": "Preset for gcc 15 debug build",
+      "environment": {
+        "CC": "gcc-15",
+        "CXX": "g++-15"
+      },
+      "cacheVariables": {}
+    },
+    {
+      "name": "gcc-15-release",
+      "inherits": "release-base",
+      "displayName": "Preset for gcc 15 release build",
+      "environment": {
+        "CC": "gcc-15",
+        "CXX": "g++-15"
+      },
+      "cacheVariables": {}
+    },
+    {
+      "name": "gcc-16-debug",
+      "inherits": "debug-base",
+      "displayName": "Preset for gcc 16 debug build",
+      "environment": {
+        "CC": "gcc-16",
+        "CXX": "g++-16"
+      },
+      "cacheVariables": {}
+    },
+    {
+      "name": "gcc-16-release",
+      "inherits": "release-base",
+      "displayName": "Preset for gcc 16 release build",
+      "environment": {
+        "CC": "gcc-16",
+        "CXX": "g++-16"
+      },
+      "cacheVariables": {}
+    },
+    {
+      "name": "clang-20-debug",
+      "inherits": "debug-base",
+      "displayName": "Preset for clang 20 debug build",
+      "environment": {
+        "CC": "clang-20",
+        "CXX": "clang++-20"
+      },
+      "cacheVariables": {
+        "CMAKE_CXX_FLAGS": "-stdlib=libc++"
+      }
+    },
+    {
+      "name": "clang-20-release",
+      "inherits": "release-base",
+      "displayName": "Preset for clang 20 release build",
+      "environment": {
+        "CC": "clang-20",
+        "CXX": "clang++-20"
+      },
+      "cacheVariables": {
+        "CMAKE_CXX_FLAGS": "-stdlib=libc++"
+      }
+    },
+    {
+      "name": "clang-21-debug",
+      "inherits": "debug-base",
+      "displayName": "Preset for clang 21 debug build",
+      "environment": {
+        "CC": "clang-21",
+        "CXX": "clang++-21"
+      },
+      "cacheVariables": {
+        "CMAKE_CXX_FLAGS": "-stdlib=libc++"
+      }
+    },
+    {
+      "name": "clang-21-release",
+      "inherits": "release-base",
+      "displayName": "Preset for clang 21 release build",
+      "environment": {
+        "CC": "clang-21",
+        "CXX": "clang++-21"
+      },
+      "cacheVariables": {
+        "CMAKE_CXX_FLAGS": "-stdlib=libc++"
+      }
+    },
+    {
+      "name": "clang-22-debug",
+      "inherits": "debug-base",
+      "displayName": "Preset for clang 22 debug build",
+      "environment": {
+        "CC": "clang-22",
+        "CXX": "clang++-22"
+      },
+      "cacheVariables": {
+        "CMAKE_CXX_FLAGS": "-stdlib=libc++"
+      }
+    },
+    {
+      "name": "clang-22-release",
+      "inherits": "release-base",
+      "displayName": "Preset for clang 22 release build",
+      "environment": {
+        "CC": "clang-22",
+        "CXX": "clang++-22"
+      },
+      "cacheVariables": {
+        "CMAKE_CXX_FLAGS": "-stdlib=libc++"
+      }
+    },
+    {
+      "name": "clang-23-debug",
+      "inherits": "debug-base",
+      "displayName": "Preset for clang 23 debug build",
+      "environment": {
+        "CC": "clang-23",
+        "CXX": "clang++-23"
+      },
+      "cacheVariables": {
+        "CMAKE_CXX_FLAGS": "-stdlib=libc++"
+      }
+    },
+    {
+      "name": "clang-23-release",
+      "inherits": "release-base",
+      "displayName": "Preset for clang 23 release build",
+      "environment": {
+        "CC": "clang-23",
+        "CXX": "clang++-23"
+      },
+      "cacheVariables": {
+        "CMAKE_CXX_FLAGS": "-stdlib=libc++"
+      }
+    },
+    {
+      "name": "clang-20-debug-static-analysis",
+      "inherits": "debug-base",
+      "displayName": "Preset for clang 20 debug - Static-Analysis build",
+      "environment": {
+        "CC": "clang-20",
+        "CXX": "clang++-20"
+      },
+      "cacheVariables": {
+        "ENABLE_CPPCHECK": "ON",
+        "ENABLE_CLANG_TIDY": "ON",
+        "ENABLE_INCLUDE_WHAT_YOU_USE": "ON",
+        "ENABLE_COVERAGE": "OFF",
+        "ENABLE_SANITIZER_ADDRESS": "OFF",
+        "ENABLE_SANITIZER_LEAK": "OFF",
+        "ENABLE_SANITIZER_UNDEFINED_BEHAVIOR": "OFF",
+        "ENABLE_SANITIZER_MEMORY": "OFF",
+        "CMAKE_CXX_FLAGS": "-stdlib=libc++"
+      }
+    },
+    {
+      "name": "clang-21-debug-static-analysis",
+      "inherits": "debug-base",
+      "displayName": "Preset for clang 21 debug - Static-Analysis build",
+      "environment": {
+        "CC": "clang-21",
+        "CXX": "clang++-21"
+      },
+      "cacheVariables": {
+        "ENABLE_CPPCHECK": "ON",
+        "ENABLE_CLANG_TIDY": "ON",
+        "ENABLE_INCLUDE_WHAT_YOU_USE": "ON",
+        "ENABLE_COVERAGE": "OFF",
+        "ENABLE_SANITIZER_ADDRESS": "OFF",
+        "ENABLE_SANITIZER_LEAK": "OFF",
+        "ENABLE_SANITIZER_UNDEFINED_BEHAVIOR": "OFF",
+        "ENABLE_SANITIZER_MEMORY": "OFF",
+        "CMAKE_CXX_FLAGS": "-stdlib=libc++"
+      }
+    },
+    {
+      "name": "clang-22-debug-static-analysis",
+      "inherits": "debug-base",
+      "displayName": "Preset for clang 22 debug - Static-Analysis build",
+      "environment": {
+        "CC": "clang-22",
+        "CXX": "clang++-22"
+      },
+      "cacheVariables": {
+        "ENABLE_CPPCHECK": "ON",
+        "ENABLE_CLANG_TIDY": "ON",
+        "ENABLE_INCLUDE_WHAT_YOU_USE": "ON",
+        "ENABLE_COVERAGE": "OFF",
+        "ENABLE_SANITIZER_ADDRESS": "OFF",
+        "ENABLE_SANITIZER_LEAK": "OFF",
+        "ENABLE_SANITIZER_UNDEFINED_BEHAVIOR": "OFF",
+        "ENABLE_SANITIZER_MEMORY": "OFF",
+        "CMAKE_CXX_FLAGS": "-stdlib=libc++"
+      }
+    },
+    {
+      "name": "clang-23-debug-static-analysis",
+      "inherits": "debug-base",
+      "displayName": "Preset for clang 23 debug - Static-Analysis build",
+      "environment": {
+        "CC": "clang-23",
+        "CXX": "clang++-23"
+      },
+      "cacheVariables": {
+        "ENABLE_CPPCHECK": "ON",
+        "ENABLE_CLANG_TIDY": "ON",
+        "ENABLE_INCLUDE_WHAT_YOU_USE": "ON",
+        "ENABLE_COVERAGE": "OFF",
+        "ENABLE_SANITIZER_ADDRESS": "OFF",
+        "ENABLE_SANITIZER_LEAK": "OFF",
+        "ENABLE_SANITIZER_UNDEFINED_BEHAVIOR": "OFF",
+        "ENABLE_SANITIZER_MEMORY": "OFF",
+        "CMAKE_CXX_FLAGS": "-stdlib=libc++"
+      }
     },
     {
       "name": "win32-gcc-x64-mingw-debug",
@@ -585,132 +421,76 @@
   ],
   "buildPresets": [
     {
-      "name": "clang-13-debug",
-      "configurePreset": "clang-13-debug"
-    },
-    {
-      "name": "clang-13-release",
-      "configurePreset": "clang-13-release"
-    },
-    {
-      "name": "clang-14-debug",
-      "configurePreset": "clang-14-debug"
-    },
-    {
-      "name": "clang-14-release",
-      "configurePreset": "clang-14-release"
-    },
-    {
-      "name": "clang-15-debug",
-      "configurePreset": "clang-15-debug"
-    },
-    {
-      "name": "clang-15-release",
-      "configurePreset": "clang-15-release"
-    },
-    {
-      "name": "clang-16-debug",
-      "configurePreset": "clang-16-debug"
-    },
-    {
-      "name": "clang-16-release",
-      "configurePreset": "clang-16-release"
-    },
-    {
-      "name": "clang-17-debug",
-      "configurePreset": "clang-17-debug"
-    },
-    {
-      "name": "clang-17-release",
-      "configurePreset": "clang-17-release"
-    },
-    {
-      "name": "clang-18-debug",
-      "configurePreset": "clang-18-debug"
-    },
-    {
-      "name": "clang-18-release",
-      "configurePreset": "clang-18-release"
-    },
-    {
-      "name": "clang-19-debug",
-      "configurePreset": "clang-19-debug"
-    },
-    {
-      "name": "clang-19-release",
-      "configurePreset": "clang-19-release"
-    },
-    {
-      "name": "clang-13-debug-static-analysis",
-      "configurePreset": "clang-13-debug-static-analysis"
-    },
-    {
-      "name": "clang-14-debug-static-analysis",
-      "configurePreset": "clang-14-debug-static-analysis"
-    },
-    {
-      "name": "clang-15-debug-static-analysis",
-      "configurePreset": "clang-15-debug-static-analysis"
-    },
-    {
-      "name": "clang-16-debug-static-analysis",
-      "configurePreset": "clang-16-debug-static-analysis"
-    },
-    {
-      "name": "clang-17-debug-static-analysis",
-      "configurePreset": "clang-17-debug-static-analysis"
-    },
-    {
-      "name": "clang-18-debug-static-analysis",
-      "configurePreset": "clang-18-debug-static-analysis"
-    },
-    {
-      "name": "clang-19-debug-static-analysis",
-      "configurePreset": "clang-19-debug-static-analysis"
-    },
-    {
-      "name": "clang-20-debug-static-analysis",
-      "configurePreset": "clang-20-debug-static-analysis"
-    },
-    {
-      "name": "gcc-10-debug",
-      "configurePreset": "gcc-10-debug"
-    },
-    {
-      "name": "gcc-10-release",
-      "configurePreset": "gcc-10-release"
-    },
-    {
-      "name": "gcc-11-debug",
-      "configurePreset": "gcc-11-debug"
-    },
-    {
-      "name": "gcc-11-release",
-      "configurePreset": "gcc-11-release"
-    },
-    {
-      "name": "gcc-12-debug",
-      "configurePreset": "gcc-12-debug"
-    },
-    {
-      "name": "gcc-12-release",
-      "configurePreset": "gcc-12-release"
-    },
-    {
-      "name": "gcc-13-debug",
-      "configurePreset": "gcc-13-debug"
-    },
-    {
-      "name": "gcc-13-release",
-      "configurePreset": "gcc-13-release"
-    },
-    {
       "name": "gcc-14-debug",
       "configurePreset": "gcc-14-debug"
     },
     {
       "name": "gcc-14-release",
       "configurePreset": "gcc-14-release"
+    },
+    {
+      "name": "gcc-15-debug",
+      "configurePreset": "gcc-15-debug"
+    },
+    {
+      "name": "gcc-15-release",
+      "configurePreset": "gcc-15-release"
+    },
+    {
+      "name": "gcc-16-debug",
+      "configurePreset": "gcc-16-debug"
+    },
+    {
+      "name": "gcc-16-release",
+      "configurePreset": "gcc-16-release"
+    },
+    {
+      "name": "clang-20-debug",
+      "configurePreset": "clang-20-debug"
+    },
+    {
+      "name": "clang-20-release",
+      "configurePreset": "clang-20-release"
+    },
+    {
+      "name": "clang-21-debug",
+      "configurePreset": "clang-21-debug"
+    },
+    {
+      "name": "clang-21-release",
+      "configurePreset": "clang-21-release"
+    },
+    {
+      "name": "clang-22-debug",
+      "configurePreset": "clang-22-debug"
+    },
+    {
+      "name": "clang-22-release",
+      "configurePreset": "clang-22-release"
+    },
+    {
+      "name": "clang-23-debug",
+      "configurePreset": "clang-23-debug"
+    },
+    {
+      "name": "clang-23-release",
+      "configurePreset": "clang-23-release"
+    },
+    {
+      "name": "clang-20-debug-static-analysis",
+      "configurePreset": "clang-20-debug-static-analysis"
+    },
+    {
+      "name": "clang-21-debug-static-analysis",
+      "configurePreset": "clang-21-debug-static-analysis"
+    },
+    {
+      "name": "clang-22-debug-static-analysis",
+      "configurePreset": "clang-22-debug-static-analysis"
+    },
+    {
+      "name": "clang-23-debug-static-analysis",
+      "configurePreset": "clang-23-debug-static-analysis"
     },
     {
       "name": "win32-gcc-x64-mingw-debug",
@@ -755,132 +535,184 @@
   ],
   "testPresets": [
     {
-      "name": "clang-13-debug",
-      "configurePreset": "clang-13-debug"
-    },
-    {
-      "name": "clang-13-release",
-      "configurePreset": "clang-13-release"
-    },
-    {
-      "name": "clang-14-debug",
-      "configurePreset": "clang-14-debug"
-    },
-    {
-      "name": "clang-14-release",
-      "configurePreset": "clang-14-release"
-    },
-    {
-      "name": "clang-15-debug",
-      "configurePreset": "clang-15-debug"
-    },
-    {
-      "name": "clang-15-release",
-      "configurePreset": "clang-15-release"
-    },
-    {
-      "name": "clang-16-debug",
-      "configurePreset": "clang-16-debug"
-    },
-    {
-      "name": "clang-16-release",
-      "configurePreset": "clang-16-release"
-    },
-    {
-      "name": "clang-17-debug",
-      "configurePreset": "clang-17-debug"
-    },
-    {
-      "name": "clang-17-release",
-      "configurePreset": "clang-17-release"
-    },
-    {
-      "name": "clang-18-debug",
-      "configurePreset": "clang-18-debug"
-    },
-    {
-      "name": "clang-18-release",
-      "configurePreset": "clang-18-release"
-    },
-    {
-      "name": "clang-19-debug",
-      "configurePreset": "clang-19-debug"
-    },
-    {
-      "name": "clang-19-release",
-      "configurePreset": "clang-19-release"
-    },
-    {
-      "name": "clang-13-debug-static-analysis",
-      "configurePreset": "clang-13-debug-static-analysis"
-    },
-    {
-      "name": "clang-14-debug-static-analysis",
-      "configurePreset": "clang-14-debug-static-analysis"
-    },
-    {
-      "name": "clang-15-debug-static-analysis",
-      "configurePreset": "clang-15-debug-static-analysis"
-    },
-    {
-      "name": "clang-16-debug-static-analysis",
-      "configurePreset": "clang-16-debug-static-analysis"
-    },
-    {
-      "name": "clang-17-debug-static-analysis",
-      "configurePreset": "clang-17-debug-static-analysis"
-    },
-    {
-      "name": "clang-18-debug-static-analysis",
-      "configurePreset": "clang-18-debug-static-analysis"
-    },
-    {
-      "name": "clang-19-debug-static-analysis",
-      "configurePreset": "clang-19-debug-static-analysis"
-    },
-    {
-      "name": "clang-20-debug-static-analysis",
-      "configurePreset": "clang-20-debug-static-analysis"
-    },
-    {
-      "name": "gcc-10-debug",
-      "configurePreset": "gcc-10-debug"
-    },
-    {
-      "name": "gcc-10-release",
-      "configurePreset": "gcc-10-release"
-    },
-    {
-      "name": "gcc-11-debug",
-      "configurePreset": "gcc-11-debug"
-    },
-    {
-      "name": "gcc-11-release",
-      "configurePreset": "gcc-11-release"
-    },
-    {
-      "name": "gcc-12-debug",
-      "configurePreset": "gcc-12-debug"
-    },
-    {
-      "name": "gcc-12-release",
-      "configurePreset": "gcc-12-release"
-    },
-    {
-      "name": "gcc-13-debug",
-      "configurePreset": "gcc-13-debug"
-    },
-    {
-      "name": "gcc-13-release",
-      "configurePreset": "gcc-13-release"
-    },
-    {
       "name": "gcc-14-debug",
-      "configurePreset": "gcc-14-debug"
+      "configurePreset": "gcc-14-debug",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
     },
     {
       "name": "gcc-14-release",
-      "configurePreset": "gcc-14-release"
+      "configurePreset": "gcc-14-release",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
+    },
+    {
+      "name": "gcc-15-debug",
+      "configurePreset": "gcc-15-debug",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
+    },
+    {
+      "name": "gcc-15-release",
+      "configurePreset": "gcc-15-release",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
+    },
+    {
+      "name": "gcc-16-debug",
+      "configurePreset": "gcc-16-debug",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
+    },
+    {
+      "name": "gcc-16-release",
+      "configurePreset": "gcc-16-release",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
+    },
+    {
+      "name": "clang-20-debug",
+      "configurePreset": "clang-20-debug",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
+    },
+    {
+      "name": "clang-20-release",
+      "configurePreset": "clang-20-release",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
+    },
+    {
+      "name": "clang-21-debug",
+      "configurePreset": "clang-21-debug",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
+    },
+    {
+      "name": "clang-21-release",
+      "configurePreset": "clang-21-release",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
+    },
+    {
+      "name": "clang-22-debug",
+      "configurePreset": "clang-22-debug",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
+    },
+    {
+      "name": "clang-22-release",
+      "configurePreset": "clang-22-release",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
+    },
+    {
+      "name": "clang-23-debug",
+      "configurePreset": "clang-23-debug",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
+    },
+    {
+      "name": "clang-23-release",
+      "configurePreset": "clang-23-release",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
+    },
+    {
+      "name": "clang-20-debug-static-analysis",
+      "configurePreset": "clang-20-debug-static-analysis",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
+    },
+    {
+      "name": "clang-21-debug-static-analysis",
+      "configurePreset": "clang-21-debug-static-analysis",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
+    },
+    {
+      "name": "clang-22-debug-static-analysis",
+      "configurePreset": "clang-22-debug-static-analysis",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
+    },
+    {
+      "name": "clang-23-debug-static-analysis",
+      "configurePreset": "clang-23-debug-static-analysis",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
     },
     {
       "name": "win32-gcc-x64-mingw-debug",
@@ -925,168 +757,112 @@
   ],
   "packagePresets": [
     {
-      "name": "package-clang-13-debug",
-      "configurePreset": "clang-13-debug",
+      "name": "package-gcc-14-debug",
+      "configurePreset": "gcc-14-debug",
       "generators": [
         "TGZ",
         "ZIP"
       ]
     },
     {
-      "name": "package-clang-13-release",
-      "configurePreset": "clang-13-release",
+      "name": "package-gcc-14-release",
+      "configurePreset": "gcc-14-release",
       "generators": [
         "TGZ",
         "ZIP"
       ]
     },
     {
-      "name": "package-clang-14-debug",
-      "configurePreset": "clang-14-debug",
+      "name": "package-gcc-15-debug",
+      "configurePreset": "gcc-15-debug",
       "generators": [
         "TGZ",
         "ZIP"
       ]
     },
     {
-      "name": "package-clang-14-release",
-      "configurePreset": "clang-14-release",
+      "name": "package-gcc-15-release",
+      "configurePreset": "gcc-15-release",
       "generators": [
         "TGZ",
         "ZIP"
       ]
     },
     {
-      "name": "package-clang-15-debug",
-      "configurePreset": "clang-15-debug",
+      "name": "package-gcc-16-debug",
+      "configurePreset": "gcc-16-debug",
       "generators": [
         "TGZ",
         "ZIP"
       ]
     },
     {
-      "name": "package-clang-15-release",
-      "configurePreset": "clang-15-release",
+      "name": "package-gcc-16-release",
+      "configurePreset": "gcc-16-release",
       "generators": [
         "TGZ",
         "ZIP"
       ]
     },
     {
-      "name": "package-clang-16-debug",
-      "configurePreset": "clang-16-debug",
+      "name": "package-clang-20-debug",
+      "configurePreset": "clang-20-debug",
       "generators": [
         "TGZ",
         "ZIP"
       ]
     },
     {
-      "name": "package-clang-16-release",
-      "configurePreset": "clang-16-release",
+      "name": "package-clang-20-release",
+      "configurePreset": "clang-20-release",
       "generators": [
         "TGZ",
         "ZIP"
       ]
     },
     {
-      "name": "package-clang-17-debug",
-      "configurePreset": "clang-17-debug",
+      "name": "package-clang-21-debug",
+      "configurePreset": "clang-21-debug",
       "generators": [
         "TGZ",
         "ZIP"
       ]
     },
     {
-      "name": "package-clang-17-release",
-      "configurePreset": "clang-17-release",
+      "name": "package-clang-21-release",
+      "configurePreset": "clang-21-release",
       "generators": [
         "TGZ",
         "ZIP"
       ]
     },
     {
-      "name": "package-clang-18-debug",
-      "configurePreset": "clang-18-debug",
+      "name": "package-clang-22-debug",
+      "configurePreset": "clang-22-debug",
       "generators": [
         "TGZ",
         "ZIP"
       ]
     },
     {
-      "name": "package-clang-18-release",
-      "configurePreset": "clang-18-release",
+      "name": "package-clang-22-release",
+      "configurePreset": "clang-22-release",
       "generators": [
         "TGZ",
         "ZIP"
       ]
     },
     {
-      "name": "package-clang-19-debug",
-      "configurePreset": "clang-19-debug",
+      "name": "package-clang-23-debug",
+      "configurePreset": "clang-23-debug",
       "generators": [
         "TGZ",
         "ZIP"
       ]
     },
     {
-      "name": "package-clang-19-release",
-      "configurePreset": "clang-19-release",
-      "generators": [
-        "TGZ",
-        "ZIP"
-      ]
-    },
-    {
-      "name": "package-clang-13-debug-static-analysis",
-      "configurePreset": "clang-13-debug-static-analysis",
-      "generators": [
-        "TGZ",
-        "ZIP"
-      ]
-    },
-    {
-      "name": "package-clang-14-debug-static-analysis",
-      "configurePreset": "clang-14-debug-static-analysis",
-      "generators": [
-        "TGZ",
-        "ZIP"
-      ]
-    },
-    {
-      "name": "package-clang-15-debug-static-analysis",
-      "configurePreset": "clang-15-debug-static-analysis",
-      "generators": [
-        "TGZ",
-        "ZIP"
-      ]
-    },
-    {
-      "name": "package-clang-16-debug-static-analysis",
-      "configurePreset": "clang-16-debug-static-analysis",
-      "generators": [
-        "TGZ",
-        "ZIP"
-      ]
-    },
-    {
-      "name": "package-clang-17-debug-static-analysis",
-      "configurePreset": "clang-17-debug-static-analysis",
-      "generators": [
-        "TGZ",
-        "ZIP"
-      ]
-    },
-    {
-      "name": "package-clang-18-debug-static-analysis",
-      "configurePreset": "clang-18-debug-static-analysis",
-      "generators": [
-        "TGZ",
-        "ZIP"
-      ]
-    },
-    {
-      "name": "package-clang-19-debug-static-analysis",
-      "configurePreset": "clang-19-debug-static-analysis",
+      "name": "package-clang-23-release",
+      "configurePreset": "clang-23-release",
       "generators": [
         "TGZ",
         "ZIP"
@@ -1101,80 +877,24 @@
       ]
     },
     {
-      "name": "package-gcc-10-debug",
-      "configurePreset": "gcc-10-debug",
+      "name": "package-clang-21-debug-static-analysis",
+      "configurePreset": "clang-21-debug-static-analysis",
       "generators": [
         "TGZ",
         "ZIP"
       ]
     },
     {
-      "name": "package-gcc-10-release",
-      "configurePreset": "gcc-10-release",
+      "name": "package-clang-22-debug-static-analysis",
+      "configurePreset": "clang-22-debug-static-analysis",
       "generators": [
         "TGZ",
         "ZIP"
       ]
     },
     {
-      "name": "package-gcc-11-debug",
-      "configurePreset": "gcc-11-debug",
-      "generators": [
-        "TGZ",
-        "ZIP"
-      ]
-    },
-    {
-      "name": "package-gcc-11-release",
-      "configurePreset": "gcc-11-release",
-      "generators": [
-        "TGZ",
-        "ZIP"
-      ]
-    },
-    {
-      "name": "package-gcc-12-debug",
-      "configurePreset": "gcc-12-debug",
-      "generators": [
-        "TGZ",
-        "ZIP"
-      ]
-    },
-    {
-      "name": "package-gcc-12-release",
-      "configurePreset": "gcc-12-release",
-      "generators": [
-        "TGZ",
-        "ZIP"
-      ]
-    },
-    {
-      "name": "package-gcc-13-debug",
-      "configurePreset": "gcc-13-debug",
-      "generators": [
-        "TGZ",
-        "ZIP"
-      ]
-    },
-    {
-      "name": "package-gcc-13-release",
-      "configurePreset": "gcc-13-release",
-      "generators": [
-        "TGZ",
-        "ZIP"
-      ]
-    },
-    {
-      "name": "package-gcc-14-debug",
-      "configurePreset": "gcc-14-debug",
-      "generators": [
-        "TGZ",
-        "ZIP"
-      ]
-    },
-    {
-      "name": "package-gcc-14-release",
-      "configurePreset": "gcc-14-release",
+      "name": "package-clang-23-debug-static-analysis",
+      "configurePreset": "clang-23-debug-static-analysis",
       "generators": [
         "TGZ",
         "ZIP"
@@ -1263,636 +983,6 @@
   ],
   "workflowPresets": [
     {
-      "name": "workflow-clang-13-debug",
-      "steps": [
-        {
-          "type": "configure",
-          "name": "clang-13-debug"
-        },
-        {
-          "type": "build",
-          "name": "clang-13-debug"
-        },
-        {
-          "type": "test",
-          "name": "clang-13-debug"
-        },
-        {
-          "type": "package",
-          "name": "package-clang-13-debug"
-        }
-      ]
-    },
-    {
-      "name": "workflow-clang-13-release",
-      "steps": [
-        {
-          "type": "configure",
-          "name": "clang-13-release"
-        },
-        {
-          "type": "build",
-          "name": "clang-13-release"
-        },
-        {
-          "type": "test",
-          "name": "clang-13-release"
-        },
-        {
-          "type": "package",
-          "name": "package-clang-13-release"
-        }
-      ]
-    },
-    {
-      "name": "workflow-clang-14-debug",
-      "steps": [
-        {
-          "type": "configure",
-          "name": "clang-14-debug"
-        },
-        {
-          "type": "build",
-          "name": "clang-14-debug"
-        },
-        {
-          "type": "test",
-          "name": "clang-14-debug"
-        },
-        {
-          "type": "package",
-          "name": "package-clang-14-debug"
-        }
-      ]
-    },
-    {
-      "name": "workflow-clang-14-release",
-      "steps": [
-        {
-          "type": "configure",
-          "name": "clang-14-release"
-        },
-        {
-          "type": "build",
-          "name": "clang-14-release"
-        },
-        {
-          "type": "test",
-          "name": "clang-14-release"
-        },
-        {
-          "type": "package",
-          "name": "package-clang-14-release"
-        }
-      ]
-    },
-    {
-      "name": "workflow-clang-15-debug",
-      "steps": [
-        {
-          "type": "configure",
-          "name": "clang-15-debug"
-        },
-        {
-          "type": "build",
-          "name": "clang-15-debug"
-        },
-        {
-          "type": "test",
-          "name": "clang-15-debug"
-        },
-        {
-          "type": "package",
-          "name": "package-clang-15-debug"
-        }
-      ]
-    },
-    {
-      "name": "workflow-clang-15-release",
-      "steps": [
-        {
-          "type": "configure",
-          "name": "clang-15-release"
-        },
-        {
-          "type": "build",
-          "name": "clang-15-release"
-        },
-        {
-          "type": "test",
-          "name": "clang-15-release"
-        },
-        {
-          "type": "package",
-          "name": "package-clang-15-release"
-        }
-      ]
-    },
-    {
-      "name": "workflow-clang-16-debug",
-      "steps": [
-        {
-          "type": "configure",
-          "name": "clang-16-debug"
-        },
-        {
-          "type": "build",
-          "name": "clang-16-debug"
-        },
-        {
-          "type": "test",
-          "name": "clang-16-debug"
-        },
-        {
-          "type": "package",
-          "name": "package-clang-16-debug"
-        }
-      ]
-    },
-    {
-      "name": "workflow-clang-16-release",
-      "steps": [
-        {
-          "type": "configure",
-          "name": "clang-16-release"
-        },
-        {
-          "type": "build",
-          "name": "clang-16-release"
-        },
-        {
-          "type": "test",
-          "name": "clang-16-release"
-        },
-        {
-          "type": "package",
-          "name": "package-clang-16-release"
-        }
-      ]
-    },
-    {
-      "name": "workflow-clang-17-debug",
-      "steps": [
-        {
-          "type": "configure",
-          "name": "clang-17-debug"
-        },
-        {
-          "type": "build",
-          "name": "clang-17-debug"
-        },
-        {
-          "type": "test",
-          "name": "clang-17-debug"
-        },
-        {
-          "type": "package",
-          "name": "package-clang-17-debug"
-        }
-      ]
-    },
-    {
-      "name": "workflow-clang-17-release",
-      "steps": [
-        {
-          "type": "configure",
-          "name": "clang-17-release"
-        },
-        {
-          "type": "build",
-          "name": "clang-17-release"
-        },
-        {
-          "type": "test",
-          "name": "clang-17-release"
-        },
-        {
-          "type": "package",
-          "name": "package-clang-17-release"
-        }
-      ]
-    },
-    {
-      "name": "workflow-clang-18-debug",
-      "steps": [
-        {
-          "type": "configure",
-          "name": "clang-18-debug"
-        },
-        {
-          "type": "build",
-          "name": "clang-18-debug"
-        },
-        {
-          "type": "test",
-          "name": "clang-18-debug"
-        },
-        {
-          "type": "package",
-          "name": "package-clang-18-debug"
-        }
-      ]
-    },
-    {
-      "name": "workflow-clang-18-release",
-      "steps": [
-        {
-          "type": "configure",
-          "name": "clang-18-release"
-        },
-        {
-          "type": "build",
-          "name": "clang-18-release"
-        },
-        {
-          "type": "test",
-          "name": "clang-18-release"
-        },
-        {
-          "type": "package",
-          "name": "package-clang-18-release"
-        }
-      ]
-    },
-    {
-      "name": "workflow-clang-19-debug",
-      "steps": [
-        {
-          "type": "configure",
-          "name": "clang-19-debug"
-        },
-        {
-          "type": "build",
-          "name": "clang-19-debug"
-        },
-        {
-          "type": "test",
-          "name": "clang-19-debug"
-        },
-        {
-          "type": "package",
-          "name": "package-clang-19-debug"
-        }
-      ]
-    },
-    {
-      "name": "workflow-clang-19-release",
-      "steps": [
-        {
-          "type": "configure",
-          "name": "clang-19-release"
-        },
-        {
-          "type": "build",
-          "name": "clang-19-release"
-        },
-        {
-          "type": "test",
-          "name": "clang-19-release"
-        },
-        {
-          "type": "package",
-          "name": "package-clang-19-release"
-        }
-      ]
-    },
-    {
-      "name": "workflow-clang-13-debug-static-analysis",
-      "steps": [
-        {
-          "type": "configure",
-          "name": "clang-13-debug-static-analysis"
-        },
-        {
-          "type": "build",
-          "name": "clang-13-debug-static-analysis"
-        },
-        {
-          "type": "test",
-          "name": "clang-13-debug-static-analysis"
-        },
-        {
-          "type": "package",
-          "name": "package-clang-13-debug-static-analysis"
-        }
-      ]
-    },
-    {
-      "name": "workflow-clang-14-debug-static-analysis",
-      "steps": [
-        {
-          "type": "configure",
-          "name": "clang-14-debug-static-analysis"
-        },
-        {
-          "type": "build",
-          "name": "clang-14-debug-static-analysis"
-        },
-        {
-          "type": "test",
-          "name": "clang-14-debug-static-analysis"
-        },
-        {
-          "type": "package",
-          "name": "package-clang-14-debug-static-analysis"
-        }
-      ]
-    },
-    {
-      "name": "workflow-clang-15-debug-static-analysis",
-      "steps": [
-        {
-          "type": "configure",
-          "name": "clang-15-debug-static-analysis"
-        },
-        {
-          "type": "build",
-          "name": "clang-15-debug-static-analysis"
-        },
-        {
-          "type": "test",
-          "name": "clang-15-debug-static-analysis"
-        },
-        {
-          "type": "package",
-          "name": "package-clang-15-debug-static-analysis"
-        }
-      ]
-    },
-    {
-      "name": "workflow-clang-16-debug-static-analysis",
-      "steps": [
-        {
-          "type": "configure",
-          "name": "clang-16-debug-static-analysis"
-        },
-        {
-          "type": "build",
-          "name": "clang-16-debug-static-analysis"
-        },
-        {
-          "type": "test",
-          "name": "clang-16-debug-static-analysis"
-        },
-        {
-          "type": "package",
-          "name": "package-clang-16-debug-static-analysis"
-        }
-      ]
-    },
-    {
-      "name": "workflow-clang-17-debug-static-analysis",
-      "steps": [
-        {
-          "type": "configure",
-          "name": "clang-17-debug-static-analysis"
-        },
-        {
-          "type": "build",
-          "name": "clang-17-debug-static-analysis"
-        },
-        {
-          "type": "test",
-          "name": "clang-17-debug-static-analysis"
-        },
-        {
-          "type": "package",
-          "name": "package-clang-17-debug-static-analysis"
-        }
-      ]
-    },
-    {
-      "name": "workflow-clang-18-debug-static-analysis",
-      "steps": [
-        {
-          "type": "configure",
-          "name": "clang-18-debug-static-analysis"
-        },
-        {
-          "type": "build",
-          "name": "clang-18-debug-static-analysis"
-        },
-        {
-          "type": "test",
-          "name": "clang-18-debug-static-analysis"
-        },
-        {
-          "type": "package",
-          "name": "package-clang-18-debug-static-analysis"
-        }
-      ]
-    },
-    {
-      "name": "workflow-clang-19-debug-static-analysis",
-      "steps": [
-        {
-          "type": "configure",
-          "name": "clang-19-debug-static-analysis"
-        },
-        {
-          "type": "build",
-          "name": "clang-19-debug-static-analysis"
-        },
-        {
-          "type": "test",
-          "name": "clang-19-debug-static-analysis"
-        },
-        {
-          "type": "package",
-          "name": "package-clang-19-debug-static-analysis"
-        }
-      ]
-    },
-    {
-      "name": "workflow-clang-20-debug-static-analysis",
-      "steps": [
-        {
-          "type": "configure",
-          "name": "clang-20-debug-static-analysis"
-        },
-        {
-          "type": "build",
-          "name": "clang-20-debug-static-analysis"
-        },
-        {
-          "type": "test",
-          "name": "clang-20-debug-static-analysis"
-        },
-        {
-          "type": "package",
-          "name": "package-clang-20-debug-static-analysis"
-        }
-      ]
-    },
-    {
-      "name": "workflow-gcc-10-debug",
-      "steps": [
-        {
-          "type": "configure",
-          "name": "gcc-10-debug"
-        },
-        {
-          "type": "build",
-          "name": "gcc-10-debug"
-        },
-        {
-          "type": "test",
-          "name": "gcc-10-debug"
-        },
-        {
-          "type": "package",
-          "name": "package-gcc-10-debug"
-        }
-      ]
-    },
-    {
-      "name": "workflow-gcc-10-release",
-      "steps": [
-        {
-          "type": "configure",
-          "name": "gcc-10-release"
-        },
-        {
-          "type": "build",
-          "name": "gcc-10-release"
-        },
-        {
-          "type": "test",
-          "name": "gcc-10-release"
-        },
-        {
-          "type": "package",
-          "name": "package-gcc-10-release"
-        }
-      ]
-    },
-    {
-      "name": "workflow-gcc-11-debug",
-      "steps": [
-        {
-          "type": "configure",
-          "name": "gcc-11-debug"
-        },
-        {
-          "type": "build",
-          "name": "gcc-11-debug"
-        },
-        {
-          "type": "test",
-          "name": "gcc-11-debug"
-        },
-        {
-          "type": "package",
-          "name": "package-gcc-11-debug"
-        }
-      ]
-    },
-    {
-      "name": "workflow-gcc-11-release",
-      "steps": [
-        {
-          "type": "configure",
-          "name": "gcc-11-release"
-        },
-        {
-          "type": "build",
-          "name": "gcc-11-release"
-        },
-        {
-          "type": "test",
-          "name": "gcc-11-release"
-        },
-        {
-          "type": "package",
-          "name": "package-gcc-11-release"
-        }
-      ]
-    },
-    {
-      "name": "workflow-gcc-12-debug",
-      "steps": [
-        {
-          "type": "configure",
-          "name": "gcc-12-debug"
-        },
-        {
-          "type": "build",
-          "name": "gcc-12-debug"
-        },
-        {
-          "type": "test",
-          "name": "gcc-12-debug"
-        },
-        {
-          "type": "package",
-          "name": "package-gcc-12-debug"
-        }
-      ]
-    },
-    {
-      "name": "workflow-gcc-12-release",
-      "steps": [
-        {
-          "type": "configure",
-          "name": "gcc-12-release"
-        },
-        {
-          "type": "build",
-          "name": "gcc-12-release"
-        },
-        {
-          "type": "test",
-          "name": "gcc-12-release"
-        },
-        {
-          "type": "package",
-          "name": "package-gcc-12-release"
-        }
-      ]
-    },
-    {
-      "name": "workflow-gcc-13-debug",
-      "steps": [
-        {
-          "type": "configure",
-          "name": "gcc-13-debug"
-        },
-        {
-          "type": "build",
-          "name": "gcc-13-debug"
-        },
-        {
-          "type": "test",
-          "name": "gcc-13-debug"
-        },
-        {
-          "type": "package",
-          "name": "package-gcc-13-debug"
-        }
-      ]
-    },
-    {
-      "name": "workflow-gcc-13-release",
-      "steps": [
-        {
-          "type": "configure",
-          "name": "gcc-13-release"
-        },
-        {
-          "type": "build",
-          "name": "gcc-13-release"
-        },
-        {
-          "type": "test",
-          "name": "gcc-13-release"
-        },
-        {
-          "type": "package",
-          "name": "package-gcc-13-release"
-        }
-      ]
-    },
-    {
       "name": "workflow-gcc-14-debug",
       "steps": [
         {
@@ -1931,6 +1021,342 @@
         {
           "type": "package",
           "name": "package-gcc-14-release"
+        }
+      ]
+    },
+    {
+      "name": "workflow-gcc-15-debug",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "gcc-15-debug"
+        },
+        {
+          "type": "build",
+          "name": "gcc-15-debug"
+        },
+        {
+          "type": "test",
+          "name": "gcc-15-debug"
+        },
+        {
+          "type": "package",
+          "name": "package-gcc-15-debug"
+        }
+      ]
+    },
+    {
+      "name": "workflow-gcc-15-release",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "gcc-15-release"
+        },
+        {
+          "type": "build",
+          "name": "gcc-15-release"
+        },
+        {
+          "type": "test",
+          "name": "gcc-15-release"
+        },
+        {
+          "type": "package",
+          "name": "package-gcc-15-release"
+        }
+      ]
+    },
+    {
+      "name": "workflow-gcc-16-debug",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "gcc-16-debug"
+        },
+        {
+          "type": "build",
+          "name": "gcc-16-debug"
+        },
+        {
+          "type": "test",
+          "name": "gcc-16-debug"
+        },
+        {
+          "type": "package",
+          "name": "package-gcc-16-debug"
+        }
+      ]
+    },
+    {
+      "name": "workflow-gcc-16-release",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "gcc-16-release"
+        },
+        {
+          "type": "build",
+          "name": "gcc-16-release"
+        },
+        {
+          "type": "test",
+          "name": "gcc-16-release"
+        },
+        {
+          "type": "package",
+          "name": "package-gcc-16-release"
+        }
+      ]
+    },
+    {
+      "name": "workflow-clang-20-debug",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "clang-20-debug"
+        },
+        {
+          "type": "build",
+          "name": "clang-20-debug"
+        },
+        {
+          "type": "test",
+          "name": "clang-20-debug"
+        },
+        {
+          "type": "package",
+          "name": "package-clang-20-debug"
+        }
+      ]
+    },
+    {
+      "name": "workflow-clang-20-release",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "clang-20-release"
+        },
+        {
+          "type": "build",
+          "name": "clang-20-release"
+        },
+        {
+          "type": "test",
+          "name": "clang-20-release"
+        },
+        {
+          "type": "package",
+          "name": "package-clang-20-release"
+        }
+      ]
+    },
+    {
+      "name": "workflow-clang-21-debug",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "clang-21-debug"
+        },
+        {
+          "type": "build",
+          "name": "clang-21-debug"
+        },
+        {
+          "type": "test",
+          "name": "clang-21-debug"
+        },
+        {
+          "type": "package",
+          "name": "package-clang-21-debug"
+        }
+      ]
+    },
+    {
+      "name": "workflow-clang-21-release",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "clang-21-release"
+        },
+        {
+          "type": "build",
+          "name": "clang-21-release"
+        },
+        {
+          "type": "test",
+          "name": "clang-21-release"
+        },
+        {
+          "type": "package",
+          "name": "package-clang-21-release"
+        }
+      ]
+    },
+    {
+      "name": "workflow-clang-22-debug",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "clang-22-debug"
+        },
+        {
+          "type": "build",
+          "name": "clang-22-debug"
+        },
+        {
+          "type": "test",
+          "name": "clang-22-debug"
+        },
+        {
+          "type": "package",
+          "name": "package-clang-22-debug"
+        }
+      ]
+    },
+    {
+      "name": "workflow-clang-22-release",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "clang-22-release"
+        },
+        {
+          "type": "build",
+          "name": "clang-22-release"
+        },
+        {
+          "type": "test",
+          "name": "clang-22-release"
+        },
+        {
+          "type": "package",
+          "name": "package-clang-22-release"
+        }
+      ]
+    },
+    {
+      "name": "workflow-clang-23-debug",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "clang-23-debug"
+        },
+        {
+          "type": "build",
+          "name": "clang-23-debug"
+        },
+        {
+          "type": "test",
+          "name": "clang-23-debug"
+        },
+        {
+          "type": "package",
+          "name": "package-clang-23-debug"
+        }
+      ]
+    },
+    {
+      "name": "workflow-clang-23-release",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "clang-23-release"
+        },
+        {
+          "type": "build",
+          "name": "clang-23-release"
+        },
+        {
+          "type": "test",
+          "name": "clang-23-release"
+        },
+        {
+          "type": "package",
+          "name": "package-clang-23-release"
+        }
+      ]
+    },
+    {
+      "name": "workflow-clang-20-debug-static-analysis",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "clang-20-debug-static-analysis"
+        },
+        {
+          "type": "build",
+          "name": "clang-20-debug-static-analysis"
+        },
+        {
+          "type": "test",
+          "name": "clang-20-debug-static-analysis"
+        },
+        {
+          "type": "package",
+          "name": "package-clang-20-debug-static-analysis"
+        }
+      ]
+    },
+    {
+      "name": "workflow-clang-21-debug-static-analysis",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "clang-21-debug-static-analysis"
+        },
+        {
+          "type": "build",
+          "name": "clang-21-debug-static-analysis"
+        },
+        {
+          "type": "test",
+          "name": "clang-21-debug-static-analysis"
+        },
+        {
+          "type": "package",
+          "name": "package-clang-21-debug-static-analysis"
+        }
+      ]
+    },
+    {
+      "name": "workflow-clang-22-debug-static-analysis",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "clang-22-debug-static-analysis"
+        },
+        {
+          "type": "build",
+          "name": "clang-22-debug-static-analysis"
+        },
+        {
+          "type": "test",
+          "name": "clang-22-debug-static-analysis"
+        },
+        {
+          "type": "package",
+          "name": "package-clang-22-debug-static-analysis"
+        }
+      ]
+    },
+    {
+      "name": "workflow-clang-23-debug-static-analysis",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "clang-23-debug-static-analysis"
+        },
+        {
+          "type": "build",
+          "name": "clang-23-debug-static-analysis"
+        },
+        {
+          "type": "test",
+          "name": "clang-23-debug-static-analysis"
+        },
+        {
+          "type": "package",
+          "name": "package-clang-23-debug-static-analysis"
         }
       ]
     },

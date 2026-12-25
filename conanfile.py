@@ -7,16 +7,17 @@ class ProjectConan(ConanFile):
     """This class defines the handling for different setups."""
 
     settings = 'os', 'compiler', 'build_type', 'arch'
-    generators = 'CMakeDeps', 'CMakeToolchain'
+    generators = 'CMakeDeps'
 
     def requirements(self):
         """Override the requirements method and define packages depending on the arch type."""
         self.requires('catch2/3.8.0')
 
-    def configure(self):
-        """Override the configure method and defines different requirements for different architectures."""
+    def generate(self):
+        """Generate the toolchain without modifying local user presets."""
         cmake = CMakeToolchain(self)
-        cmake.user_presets_path = None
+        cmake.user_presets_path = False
+        cmake.generate()
 
     def build(self):
         """Override the build method."""

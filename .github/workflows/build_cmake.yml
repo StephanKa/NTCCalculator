@@ -2,116 +2,181 @@ name: C/C++ CMake CI
 
 on: [push, pull_request]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: cmake-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
-  # Conan cache environment variables
-  CONAN_SYSREQUIRES_MODE: enabled
-  CONAN_USER_HOME: "${{ github.workspace }}/conan-cache"
-  CONAN_USER_HOME_SHORT: "${{ github.workspace }}/conan-cache/short"
+  CONAN_HOME: ${{ github.workspace }}/.conan2
+  CONAN_VERSION: "2.36.0"
+  CMAKE_VERSION: "4.5.1"
 
 jobs:
-  docker:
-    name: Test docker images
-    runs-on: ubuntu-22.04
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Build docker-ci image
-        shell: bash
-        run: cd docker && ./build-ci-image.sh
-
-      - name: Build docker-dev image
-        shell: bash
-        run: cd docker && ./build-dev-image.sh
-
   linux:
-    name: ${{ matrix.os }}, ${{ matrix.compiler.name }}, ${{ matrix.buildtype }}
-    runs-on: ${{ matrix.os }}
+    name: ${{ matrix.compiler.name }} / ${{ matrix.buildtype }} / ${{ matrix.mode }}
+    runs-on: ubuntu-24.04
     strategy:
-      fail-fast: false  # 'false' means Don't stop matrix workflows even if some matrix entry fails.
+      fail-fast: false
       matrix:
-        os: [ubuntu-22.04]
+        compiler:
+          - { name: GCC 14, family: gcc, version: 14 }
+          - { name: GCC 15, family: gcc, version: 15 }
+          - { name: GCC 16, family: gcc, version: 16 }
+          - { name: Clang 20, family: clang, version: 20 }
+          - { name: Clang 21, family: clang, version: 21 }
+          - { name: Clang 22, family: clang, version: 22 }
+          - { name: Clang 23, family: clang, version: 23 }
         buildtype: [debug, release]
-        compiler: [ {name: 'GCC 10', preset: gcc-10, pkgs: 'gcc-10 g++-10 lib32gcc-10-dev gcc-multilib'},
-                    {name: 'GCC 11', preset: gcc-11, pkgs: 'gcc-11 g++-11 lib32gcc-11-dev gcc-multilib'},
-                    {name: 'GCC 12', preset: gcc-12, pkgs: 'gcc-12 g++-12 lib32gcc-12-dev gcc-multilib'},
-                    {name: 'Clang 12', preset: clang-12, pkgs: 'clang-12 llvm-12'},
-                    {name: 'Clang 13', preset: clang-13, pkgs: 'clang-13 llvm-13'},
-                    {name: 'Clang 14', preset: clang-14, pkgs: 'clang-14 llvm-14'},
-                    {name: 'Clang 15', preset: clang-15, pkgs: 'clang-15 llvm-15'}
-                  ]
+        mode: [standard]
+        include:
+          - compiler: { name: Clang 22, family: clang, version: 22 }
+            buildtype: debug
+            mode: sanitizer
     steps:
-    - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: "0.14.0"
 
-    - name: Cache
-      uses: actions/cache@v3
-      env:
-        cache-name: cache-conan-modules
-      with:
-        path: |
-          ${{ env.CONAN_USER_HOME }}
-          ~/.cache/pip
-        key: ${{ runner.os }}-${{ env.BUILD_TYPE }}-${{ hashFiles('CMakeLists.txt') }}-${{ hashFiles('cmake/Conan.cmake') }}
+      - name: Install CMake and Conan
+        run: uv pip install --system "cmake==${CMAKE_VERSION}" "conan==${CONAN_VERSION}"
 
-    - name: Install LLVM dependencies
-      if: ${{ startsWith(matrix.compiler.name, 'Clang') }}
-      run:   |
-             sudo apt-get purge --auto-remove llvm python3-lldb-14 llvm-14 # https://github.com/llvm/llvm-project/issues/64182
-             sudo bash -c "$(wget -O - https://apt.llvm.org/llvm.sh)"
-      shell: bash
-
-    - name: Install dependencies
-      run:   |
-             sudo apt update
-             sudo apt install ninja-build ${{ matrix.compiler.pkgs }}
-      shell: bash
-
-    - name: Install conan
-      shell: bash
-      run: |
-           python3 -m pip install --upgrade pip setuptools
-           python3 -m pip install conan
-           source ~/.profile
-
-    - name: Configure via CMake
-      # Use a bash shell so we can use the same syntax for environment variable
-      # access regardless of the host operating system
-      shell: bash
-      run: cmake --preset ${{ matrix.compiler.preset }}-${{ matrix.buildtype }}
-
-    - name: Build
-      shell: bash
-      # Execute the build.  You can specify a specific target with "--target <NAME>"
-      run:  cmake --build --preset ${{ matrix.compiler.preset }}-${{ matrix.buildtype }}
-
-    - name: Test
-      shell: bash
-      run: ctest --preset ${{ matrix.compiler.preset }}-${{ matrix.buildtype }}
-
-  windows:
-    name: ${{ matrix.os }}, ${{ matrix.buildtype }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false  # 'false' means Don't stop matrix workflows even if some matrix entry fails.
-      matrix:
-        os: [windows-2022, windows-2019]
-        buildtype: [debug]
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install conan
-        shell: bash
+      - name: Install GCC
+        if: matrix.compiler.family == 'gcc'
+        env:
+          COMPILER_VERSION: ${{ matrix.compiler.version }}
         run: |
-          python3 -m pip install --upgrade pip setuptools
-          python3 -m pip install conan
+          sudo add-apt-repository --yes ppa:ubuntu-toolchain-r/test
+          sudo apt-get update
+          sudo apt-get install -y ninja-build "gcc-${COMPILER_VERSION}" "g++-${COMPILER_VERSION}"
 
-      - name: Configure CMake
-        # Use a bash shell so we can use the same syntax for environment variable
-        shell: bash
-        run: cmake --preset ${{ matrix.os }}-${{ matrix.buildtype }}
+      - name: Install Clang and libc++
+        if: matrix.compiler.family == 'clang'
+        env:
+          COMPILER_VERSION: ${{ matrix.compiler.version }}
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://apt.llvm.org/llvm-snapshot.gpg.key -o "${RUNNER_TEMP}/llvm.asc"
+          fingerprint=$(gpg --show-keys --with-colons "${RUNNER_TEMP}/llvm.asc" | awk -F: '$1 == "fpr" && !found { print $10; found=1 }')
+          test "$fingerprint" = 6084F3CF814B57C1CF12EFD515CF4D18AF4F7421
+          gpg --dearmor < "${RUNNER_TEMP}/llvm.asc" | sudo tee /usr/share/keyrings/llvm.gpg > /dev/null
+          echo "deb [signed-by=/usr/share/keyrings/llvm.gpg] https://apt.llvm.org/noble/ llvm-toolchain-noble-${COMPILER_VERSION} main" | sudo tee /etc/apt/sources.list.d/llvm.list
+          sudo apt-get update
+          sudo apt-get install -y ninja-build "clang-${COMPILER_VERSION}" "libclang-rt-${COMPILER_VERSION}-dev" "libc++-${COMPILER_VERSION}-dev" "libc++abi-${COMPILER_VERSION}-dev"
+
+      - name: Cache Conan packages
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: ${{ env.CONAN_HOME }}
+          key: conan-${{ env.CONAN_VERSION }}-${{ runner.os }}-${{ runner.arch }}-${{ matrix.compiler.family }}-${{ matrix.compiler.version }}-${{ matrix.buildtype }}-${{ matrix.mode }}-${{ hashFiles('conanfile.py', 'cmake/Conan.cmake') }}
+
+      - name: Configure
+        env:
+          PRESET: ${{ matrix.compiler.family }}-${{ matrix.compiler.version }}-${{ matrix.buildtype }}
+          MODE: ${{ matrix.mode }}
+        run: |
+          if [ "$MODE" = sanitizer ]; then
+            cmake --preset "$PRESET" -DENABLE_SANITIZER_ADDRESS=ON -DENABLE_SANITIZER_UNDEFINED_BEHAVIOR=ON
+          else
+            cmake --preset "$PRESET"
+          fi
 
       - name: Build
-        shell: bash
-        run:  cmake --build --preset ${{ matrix.os }}-${{ matrix.buildtype }}
+        run: cmake --build --preset ${{ matrix.compiler.family }}-${{ matrix.compiler.version }}-${{ matrix.buildtype }} --parallel 2
 
       - name: Test
-        shell: bash
-        run: ctest --preset ${{ matrix.os }}-${{ matrix.buildtype }}
+        run: ctest --preset ${{ matrix.compiler.family }}-${{ matrix.compiler.version }}-${{ matrix.buildtype }} --output-on-failure --no-tests=error --output-junit "${RUNNER_TEMP}/test-results.xml"
+
+      - name: Install and smoke test
+        run: |
+          cmake --install "build/${{ matrix.buildtype }}/${{ matrix.compiler.family }}-${{ matrix.compiler.version }}-${{ matrix.buildtype }}" --prefix "${RUNNER_TEMP}/ntc-install"
+          "${RUNNER_TEMP}/ntc-install/bin/NTCSampleCalculator"
+          test -f "${RUNNER_TEMP}/ntc-install/include/NTCCalculator.h"
+          test -f "${RUNNER_TEMP}/ntc-install/include/NTCDraw.h"
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: linux-${{ matrix.compiler.family }}-${{ matrix.compiler.version }}-${{ matrix.buildtype }}-${{ matrix.mode }}-tests
+          path: ${{ runner.temp }}/test-results.xml
+          if-no-files-found: ignore
+
+  windows:
+    name: Windows MSVC / ${{ matrix.buildtype }}
+    runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        buildtype: [debug, release]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: "0.14.0"
+      - name: Install CMake and Conan
+        run: uv pip install --system "cmake==$env:CMAKE_VERSION" "conan==$env:CONAN_VERSION"
+      - name: Cache Conan packages
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: ${{ env.CONAN_HOME }}
+          key: conan-${{ env.CONAN_VERSION }}-${{ runner.os }}-${{ runner.arch }}-msvc-2022-${{ matrix.buildtype }}-${{ hashFiles('conanfile.py', 'cmake/Conan.cmake') }}
+      - name: Configure
+        run: cmake --preset windows-vs-2022-${{ matrix.buildtype }}
+      - name: Build
+        run: cmake --build --preset windows-vs-2022-${{ matrix.buildtype }} --config ${{ matrix.buildtype }} --parallel 2
+      - name: Test
+        run: ctest --preset windows-vs-2022-${{ matrix.buildtype }} -C ${{ matrix.buildtype }} --output-on-failure --no-tests=error --output-junit "$env:RUNNER_TEMP\test-results.xml"
+      - name: Install and smoke test
+        run: |
+          cmake --install "build\${{ matrix.buildtype }}\windows-vs-2022-${{ matrix.buildtype }}" --config ${{ matrix.buildtype }} --prefix "$env:RUNNER_TEMP\ntc-install"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & "$env:RUNNER_TEMP\ntc-install\bin\NTCSampleCalculator.exe"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (!(Test-Path "$env:RUNNER_TEMP\ntc-install\include\NTCCalculator.h") -or !(Test-Path "$env:RUNNER_TEMP\ntc-install\include\NTCDraw.h")) { throw "Installed headers are missing" }
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: windows-msvc-2022-${{ matrix.buildtype }}-tests
+          path: ${{ runner.temp }}/test-results.xml
+          if-no-files-found: ignore
+
+  docker:
+    name: Build and verify Docker images
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Build images
+        working-directory: docker
+        run: |
+          ./build-ci-image.sh
+          ./build-dev-image.sh
+      - name: Test CI image
+        run: |
+          docker run --rm --user root -v "$GITHUB_WORKSPACE:/workspace" -w /workspace cpp_ci_env:latest sh -c '
+            set -eu
+            cmake --preset clang-22-release
+            cmake --build --preset clang-22-release --parallel 2
+            ctest --preset clang-22-release --output-on-failure --no-tests=error
+            cmake --install build/release/clang-22-release --prefix /tmp/ntc-install
+            /tmp/ntc-install/bin/NTCSampleCalculator
+          '
+      - name: Test development image
+        run: |
+          docker run --rm --entrypoint bash cpp_dev_env:latest -c '
+            set -eu
+            cmake --version
+            conan --version
+            printf "#include <print>\nint main() { std::print(\"ok\"); }\n" |
+              clang++-22 -std=c++23 -stdlib=libc++ -x c++ -fsyntax-only -
+          '

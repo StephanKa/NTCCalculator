@@ -1,8 +1,25 @@
-# Download automatically, you can also just copy the conan.cmake file
-IF(NOT EXISTS "${CMAKE_BINARY_DIR}/conan.cmake")
-    MESSAGE(STATUS "Downloading conan.cmake from https://github.com/conan-io/cmake-conan")
-    FILE(DOWNLOAD "https://raw.githubusercontent.com/conan-io/cmake-conan/develop2/conan_provider.cmake" "${CMAKE_BINARY_DIR}/conan.cmake" TLS_VERIFY ON)
+SET(CONAN_PROVIDER_REVISION 26be678db3acc7769951a214d1e40d2684df799c)
+SET(CONAN_PROVIDER_SHA256 b296cbe36cf43571f7c7e46ee9b682c178b5f115396de407f2beda3e60db3aa9)
+SET(CONAN_PROVIDER_FILE "${CMAKE_BINARY_DIR}/conan_provider_${CONAN_PROVIDER_REVISION}.cmake")
+
+IF(NOT EXISTS "${CONAN_PROVIDER_FILE}")
+    MESSAGE(STATUS "Downloading pinned Conan CMake provider")
+    FILE(DOWNLOAD
+         "https://raw.githubusercontent.com/conan-io/cmake-conan/${CONAN_PROVIDER_REVISION}/conan_provider.cmake"
+         "${CONAN_PROVIDER_FILE}"
+         EXPECTED_HASH "SHA256=${CONAN_PROVIDER_SHA256}"
+         TLS_VERIFY ON
+         STATUS CONAN_PROVIDER_DOWNLOAD_STATUS)
+    LIST(GET CONAN_PROVIDER_DOWNLOAD_STATUS 0 CONAN_PROVIDER_DOWNLOAD_CODE)
+    IF(NOT CONAN_PROVIDER_DOWNLOAD_CODE EQUAL 0)
+        MESSAGE(FATAL_ERROR "Failed to download Conan provider: ${CONAN_PROVIDER_DOWNLOAD_STATUS}")
+    ENDIF()
+ELSE()
+    FILE(SHA256 "${CONAN_PROVIDER_FILE}" CONAN_PROVIDER_ACTUAL_SHA256)
+    IF(NOT CONAN_PROVIDER_ACTUAL_SHA256 STREQUAL CONAN_PROVIDER_SHA256)
+        MESSAGE(FATAL_ERROR "Cached Conan provider checksum does not match ${CONAN_PROVIDER_SHA256}")
+    ENDIF()
 ENDIF()
 
-LIST(APPEND CMAKE_MODULE_PATH ${CMAKE_BINARY_DIR})
-SET(CMAKE_PROJECT_TOP_LEVEL_INCLUDES "${CMAKE_BINARY_DIR}/conan.cmake")
+LIST(APPEND CMAKE_MODULE_PATH "${CMAKE_BINARY_DIR}")
+SET(CMAKE_PROJECT_TOP_LEVEL_INCLUDES "${CONAN_PROVIDER_FILE}")
