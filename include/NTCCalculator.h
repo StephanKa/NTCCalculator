@@ -1,13 +1,11 @@
 #pragma once
 #include <algorithm>
 #include <array>
-#include <cmath>
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
-#include <print>
 #include <ranges>
-#include <string_view>
+#include <stdexcept>
 #include <type_traits>
 #include <utility>
 
@@ -41,12 +39,41 @@ constexpr auto EXP_COUNT = 9;
 
 [[nodiscard]] constexpr float pow(float x, int y)
 {
-    return y == 0 ? 1.0f : x * pow(x, y - 1);
+    if (y < 0) {
+        if (x == 0.0f) {
+            throw std::domain_error("zero cannot be raised to a negative power");
+        }
+        auto exponent = static_cast<unsigned int>(-(y + 1)) + 1u;
+        auto factor = 1.0f / x;
+        auto result = 1.0f;
+        while (exponent != 0u) {
+            if ((exponent & 1u) != 0u) {
+                result *= factor;
+            }
+            exponent >>= 1u;
+            if (exponent != 0u) {
+                factor *= factor;
+            }
+        }
+        return result;
+    }
+    float result = 1.0f;
+    for (int i = 0; i < y; ++i) {
+        result = x * result;
+    }
+    return result;
 }
 
 [[nodiscard]] constexpr int factorial(int x)
 {
-    return x == 0 ? 1 : x * factorial(x - 1);
+    if (x < 0 || x > 12) {
+        throw std::out_of_range("factorial argument must be between 0 and 12");
+    }
+    int result = 1;
+    for (int i = 2; i <= x; ++i) {
+        result *= i;
+    }
+    return result;
 }
 
 [[nodiscard]] constexpr float exp(float x)
@@ -178,45 +205,4 @@ template<typename CircuitConfig, typename NTCConfig, uint8_t AdcResolution>
     return samplingPoints;
 }
 
-namespace Draw {
-    constexpr std::string_view NTC = "(NTC)";
-    constexpr auto PRE_INDENTATION = 18;
-    constexpr auto RESISTOR_HEIGHT = 5;
-    constexpr auto RESISTOR_DEFINITION = 2;
-    constexpr auto INDENTATION_OFFSET = 20;
-
-    constexpr void resistance(Ohm resistor, std::string_view custom = "")
-    {
-        std::print("{0:>{1}}\n", "---", PRE_INDENTATION + 3);
-        for (const auto i : std::views::iota(0, RESISTOR_HEIGHT)) {
-            if (i == RESISTOR_DEFINITION) {
-                std::print("{0:>{1}}{0:>{2}}{3:>{2}} R1 {5} = {4} Ohm\n", "|", PRE_INDENTATION, 4, "", resistor(), custom);
-                continue;
-            }
-            std::print("{0:>{1}}{0:>{2}}\n", "|", PRE_INDENTATION, 4);
-        }
-        std::print("{0:>{1}}\n", "---", PRE_INDENTATION + 3);
-    }
-
-    template<typename CircuitConfig, typename NTCConfig, uint8_t AdcResolution>
-    constexpr void dump()
-    {
-        std::print("{4:.1f}V{0:-^{1}}\n{2:>{3}}\n{2:>{3}}\n{2:>{3}}\n", "", 15, "|", INDENTATION_OFFSET, CircuitConfig::SUPPLY_VOLTAGE());
-        if constexpr (NTCConfig::PULL_DOWN) {
-            resistance(CircuitConfig::PRE_RESISTANCE);
-        } else {
-            resistance(NTCConfig::RESISTANCE, NTC);
-        }
-
-        std::print("{1:>{0}}\n{1:>{0}} {2:-^{0}}-> {3} Bit ADC\n{1:>{0}}\n", INDENTATION_OFFSET, "|", "", AdcResolution);
-
-        if constexpr (NTCConfig::PULL_DOWN) {
-            resistance(NTCConfig::RESISTANCE, NTC);
-        } else {
-            resistance(CircuitConfig::PRE_RESISTANCE);
-        }
-
-        std::print("{2:>{1}}\n{2:>{1}}\n{2:>{1}}\n{0:-^{3}}\n", "", INDENTATION_OFFSET, "|", 19);
-    }
-}// namespace Draw
 }// namespace NTC

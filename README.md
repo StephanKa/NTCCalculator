@@ -8,6 +8,25 @@
 This repository shows a simple sampling point calculator for NTC's which will be executed during compile time.
 The project requires CMake 4.0 or newer and defaults to the C++23 language standard.
 
+## Behavior and limitations
+
+- `COUNT` points start at `MIN_TEMPERATURE` with a step of
+  `(MAX_TEMPERATURE - MIN_TEMPERATURE) / COUNT`. The maximum is excluded when
+  the bounds differ; one point is at the minimum.
+- The constexpr exponential is the original ninth-degree Taylor approximation,
+  not `std::exp`. Tests check relative error below 0.2% on a 0.01-spaced grid
+  over [-2, 2]; errors outside this interval can be substantially larger.
+  Check the exponent `B_CONSTANT * (1 / T - 1 / T_ref)` for your configuration.
+- `Math::factorial` accepts 0 through 12, and throws `std::out_of_range`
+  otherwise. `Math::pow` supports negative integral exponents and throws
+  `std::domain_error` for zero raised to a negative exponent.
+- Include `NTCCalculator.h` for calculations. Include `NTCDraw.h` to use
+  `NTC::Draw`; drawing uses C++23 `<print>`.
+
+Install the executable and headers after building with
+`cmake --install <build-directory> --prefix <install-directory>`. When enabled,
+the test executable is also installed.
+
 ## Examples
 
 ### Configuration
@@ -47,7 +66,7 @@ struct NTCConfig
 struct CircuitConfig
 {
     static constexpr auto MIN_TEMPERATURE = Temperature(-10.0f); // minimum temperature for sampling points
-    static constexpr auto MAX_TEMPERATURE = Temperature(100.0f); // minimum temperature for sampling points
+    static constexpr auto MAX_TEMPERATURE = Temperature(100.0f); // upper bound (not sampled)
     static constexpr uint32_t COUNT = 24; // sampling count, temperature steps will be automatically calculated
     static constexpr auto SUPPLY_VOLTAGE = Volt(3.3f); // defines the voltage given
     static constexpr auto PRE_RESISTANCE = Ohm(10000.0f); // defines the preseries resistor
@@ -82,9 +101,9 @@ struct VoltTemperature
 ```c++
 constexpr bool IntegrateTempOffset = true; // defines if temperature shall be compensated to K or leave a °C
 // calculate only the resistances for given temperature steps
-constexpr NTC::OhmTemperature resistances = NTC::resistance<CircuitConfig, NTCConfig, IntegrateTempOffset>();
+constexpr auto resistances = NTC::resistance<CircuitConfig, NTCConfig, IntegrateTempOffset>();
 // calculate only the volatges for given temperature steps
-constexpr NTC::VoltTemperature voltages = NTC::voltage<CircuitConfig, NTCConfig>();
+constexpr auto voltages = NTC::voltage<CircuitConfig, NTCConfig>();
 // calculate only the resistances for given temperature steps
 constexpr uint8_t ADC_RESOLUTION = 12u;
 constexpr auto ntcSamplingPoints = NTC::samplingPointCalculator<CircuitConfig, NTCConfig, ADC_RESOLUTION>();
@@ -95,6 +114,9 @@ constexpr auto ntcSamplingPoints = NTC::samplingPointCalculator<CircuitConfig, N
 For this example check out the **source/main.cpp**
 
 ```c++
+#include "NTCCalculator.h"
+#include "NTCDraw.h"
+
 struct NTCConfig
 {
     static constexpr auto RESISTANCE = Ohm(10000.0f);
@@ -134,25 +156,21 @@ int main()
 ## Output
 
 ```c++
-constexpr OhmTemperature resistances = NTC::resistance<CircuitConfig, NTCConfig, IntegrateTempOffset>();
+constexpr auto resistances = NTC::resistance<CircuitConfig, NTCConfig, IntegrateTempOffset>();
 ```
-
-[Compiler Explorer: GCC 12.2 & Clang 14.0.0](https://godbolt.org/z/4K5r4716b)
 
 ```c++
-constexpr VoltTemperature voltages = NTC::voltage<CircuitConfig, NTCConfig>();
+constexpr auto voltages = NTC::voltage<CircuitConfig, NTCConfig>();
 ```
-
-[Compiler Explorer: GCC 12.2 & Clang 14.0.0](https://godbolt.org/z/Gz7bon54o)
 
 ```c++
 constexpr uint8_t ADC_RESOLUTION = 12u;
 constexpr auto ntcSamplingPoints = NTC::samplingPointCalculator<CircuitConfig, NTCConfig, ADC_RESOLUTION>();
 ```
 
-[Compiler Explorer: GCC 12.2 & Clang 14.0.0](https://godbolt.org/z/cTsej7Gjs)
-
 ```c++
+#include "NTCDraw.h"
+
 struct NTCConfig
 {
     static constexpr auto RESISTANCE = Ohm(10000.0f);
@@ -205,7 +223,5 @@ Output
                    |
 -------------------
 ```
-
-[Compiler Explorer: GCC 12.2 & Clang 14.0.0](https://godbolt.org/z/eqcbKoWvs)
 
 ## To-Do

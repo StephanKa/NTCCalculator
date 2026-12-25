@@ -1,4 +1,5 @@
 #include "NTCCalculator.h"
+#include "NTCDraw.h"
 
 using namespace unit_literals;
 struct NTCConfig
