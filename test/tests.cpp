@@ -6,7 +6,7 @@ struct NTCConfig
     static constexpr auto RESISTANCE = Ohm(10000.0f);
     static constexpr float B_CONSTANT{ 4100.0f };
     static constexpr auto REF_TEMPERATURE = Temperature(25.0f);
-    static constexpr bool PullDown{ false };
+    static constexpr bool PULL_DOWN{ false };
 };
 
 struct CircuitConfig

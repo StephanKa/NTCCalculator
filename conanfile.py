@@ -7,13 +7,11 @@ class ProjectConan(ConanFile):
     """This class defines the handling for different setups."""
 
     settings = 'os', 'compiler', 'build_type', 'arch'
-    default_options = {'fmt/*:header_only': True}
     generators = 'CMakeDeps', 'CMakeToolchain'
 
     def requirements(self):
         """Override the requirements method and define packages depending on the arch type."""
         self.requires('catch2/3.8.0')
-        self.requires('fmt/11.1.4')
 
     def configure(self):
         """Override the configure method and defines different requirements for different architectures."""

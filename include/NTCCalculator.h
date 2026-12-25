@@ -1,8 +1,15 @@
 #pragma once
+#include <algorithm>
 #include <array>
 #include <cmath>
+#include <concepts>
+#include <cstddef>
 #include <cstdint>
-#include <fmt/format.h>
+#include <print>
+#include <ranges>
+#include <string_view>
+#include <type_traits>
+#include <utility>
 
 template<typename T>
 class NamedType
@@ -82,6 +89,25 @@ constexpr auto operator""_Volt(long double d)
 }// namespace unit_literals
 
 namespace NTC {
+template<typename Config>
+concept CircuitConfiguration = requires {
+    { Config::MIN_TEMPERATURE() } -> std::convertible_to<float>;
+    { Config::MAX_TEMPERATURE() } -> std::convertible_to<float>;
+    requires std::integral<std::remove_cv_t<decltype(Config::COUNT)>>;
+    { Config::COUNT } -> std::convertible_to<std::size_t>;
+    { Config::COUNT > 0 } -> std::same_as<bool>;
+    { Config::SUPPLY_VOLTAGE() } -> std::convertible_to<float>;
+    { Config::PRE_RESISTANCE() } -> std::convertible_to<float>;
+};
+
+template<typename Config>
+concept NTCConfiguration = requires {
+    { Config::RESISTANCE() } -> std::convertible_to<float>;
+    { Config::B_CONSTANT } -> std::convertible_to<float>;
+    { Config::REF_TEMPERATURE() } -> std::convertible_to<float>;
+    { Config::PULL_DOWN } -> std::convertible_to<bool>;
+};
+
 struct OhmTemperature
 {
     OhmTemperature() = default;
@@ -103,51 +129,52 @@ struct VoltTemperature
 inline constexpr Temperature OFFSET{ 273.15f };
 
 template<typename CircuitConfig, typename NTCConfig, bool IntegrateOffset = true>
+    requires CircuitConfiguration<CircuitConfig> && NTCConfiguration<NTCConfig>
 [[nodiscard]] constexpr auto resistance()
 {
-    std::array<OhmTemperature, CircuitConfig::COUNT> resistances;
-    constexpr auto REF_TEMP_OFFSET = OFFSET() + NTCConfig::REF_TEMPERATURE();
-    constexpr auto TEMP_DIFF = (CircuitConfig::MAX_TEMPERATURE() - CircuitConfig::MIN_TEMPERATURE()) / CircuitConfig::COUNT;
-    for (uint32_t i = 0; i < CircuitConfig::COUNT; ++i) {
-        const float TEMPERATURE_STEP = (CircuitConfig::MIN_TEMPERATURE() + static_cast<float>(i) * TEMP_DIFF);
-        const float RESISTANCE = NTCConfig::RESISTANCE() * Math::exp(NTCConfig::B_CONSTANT * (1.0f / (OFFSET() + TEMPERATURE_STEP) - 1.0f / REF_TEMP_OFFSET));
-        OhmTemperature temp(RESISTANCE, TEMPERATURE_STEP);
+    std::array<OhmTemperature, CircuitConfig::COUNT> resistances{};
+    constexpr auto referenceTemperatureOffset = OFFSET() + NTCConfig::REF_TEMPERATURE();
+    constexpr auto temperatureDifference = (CircuitConfig::MAX_TEMPERATURE() - CircuitConfig::MIN_TEMPERATURE()) / CircuitConfig::COUNT;
+    const auto indices = std::views::iota(std::size_t{ 0 }, static_cast<std::size_t>(CircuitConfig::COUNT));
+    std::ranges::transform(indices, resistances.begin(), [=](const auto i) {
+        const float temperatureStep = CircuitConfig::MIN_TEMPERATURE() + static_cast<float>(i) * temperatureDifference;
+        const float resistance = NTCConfig::RESISTANCE() * Math::exp(NTCConfig::B_CONSTANT * (1.0f / (OFFSET() + temperatureStep) - 1.0f / referenceTemperatureOffset));
+        OhmTemperature temp(resistance, temperatureStep);
         if constexpr (IntegrateOffset) {
-            temp.temp = static_cast<Temperature>(OFFSET() + TEMPERATURE_STEP);
+            temp.temp = static_cast<Temperature>(OFFSET() + temperatureStep);
         }
-        resistances[i] = temp;
-    }
+        return temp;
+    });
     return resistances;
 }
 
 template<typename CircuitConfig, typename NTCConfig>
+    requires CircuitConfiguration<CircuitConfig> && NTCConfiguration<NTCConfig>
 [[nodiscard]] constexpr auto voltage()
 {
-    std::array<VoltTemperature, CircuitConfig::COUNT> voltages;
-    [[maybe_unused]] size_t index = 0u;
-    for ([[maybe_unused]] const auto &resist : resistance<CircuitConfig, NTCConfig>()) {
-        [[maybe_unused]] auto voltage = 0.0f;
+    std::array<VoltTemperature, CircuitConfig::COUNT> voltages{};
+    const auto resistances = resistance<CircuitConfig, NTCConfig>();
+    std::ranges::transform(resistances, voltages.begin(), [](const auto &resist) {
+        auto voltage = 0.0f;
         if constexpr (NTCConfig::PULL_DOWN) {
             voltage = CircuitConfig::SUPPLY_VOLTAGE() * (CircuitConfig::PRE_RESISTANCE() / (resist.resistance() + CircuitConfig::PRE_RESISTANCE()));
         } else {
             voltage = CircuitConfig::SUPPLY_VOLTAGE() * (resist.resistance() / (resist.resistance() + CircuitConfig::PRE_RESISTANCE()));
         }
-        voltages[index] = VoltTemperature(voltage, resist.temp());
-        index++;
-    }
+        return VoltTemperature(voltage, resist.temp());
+    });
     return voltages;
 }
 
 template<typename CircuitConfig, typename NTCConfig, uint8_t AdcResolution>
+    requires CircuitConfiguration<CircuitConfig> && NTCConfiguration<NTCConfig>
 [[nodiscard]] constexpr auto samplingPointCalculator()
 {
-    [[maybe_unused]] constexpr auto POW_ADC = Math::pow(2, AdcResolution);
-    std::array<uint16_t, CircuitConfig::COUNT> samplingPoints = { 0 };
-    [[maybe_unused]] size_t index = 0u;
-    for ([[maybe_unused]] const auto &volt : voltage<CircuitConfig, NTCConfig>()) {
-        samplingPoints[index] = static_cast<uint16_t>((POW_ADC * volt.voltage()) / CircuitConfig::SUPPLY_VOLTAGE());
-        ++index;
-    }
+    constexpr auto powAdc = Math::pow(2, AdcResolution);
+    std::array<uint16_t, CircuitConfig::COUNT> samplingPoints{};
+    const auto voltages = voltage<CircuitConfig, NTCConfig>();
+    std::ranges::transform(
+      voltages, samplingPoints.begin(), [powAdc](const auto &volt) { return static_cast<uint16_t>((powAdc * volt.voltage()) / CircuitConfig::SUPPLY_VOLTAGE()); });
     return samplingPoints;
 }
 
@@ -160,30 +187,28 @@ namespace Draw {
 
     constexpr void resistance(Ohm resistor, std::string_view custom = "")
     {
-        constexpr std::string_view RESISTOR_STRING = "{0:>{1}}{0:>{2}}{3:>{2}} R1 {5} = {4} Ohm\n";
-        constexpr std::string_view INDENTATION_STRING = "{0:>{1}}{0:>{2}}\n";
-        fmt::print("{0:>{1}}\n", "---", PRE_INDENTATION + 3);
-        for (int i = 0; i < RESISTOR_HEIGHT; i++) {
+        std::print("{0:>{1}}\n", "---", PRE_INDENTATION + 3);
+        for (const auto i : std::views::iota(0, RESISTOR_HEIGHT)) {
             if (i == RESISTOR_DEFINITION) {
-                fmt::print(RESISTOR_STRING, "|", PRE_INDENTATION, 4, "", resistor(), custom);
+                std::print("{0:>{1}}{0:>{2}}{3:>{2}} R1 {5} = {4} Ohm\n", "|", PRE_INDENTATION, 4, "", resistor(), custom);
                 continue;
             }
-            fmt::print(INDENTATION_STRING, "|", PRE_INDENTATION, 4);
+            std::print("{0:>{1}}{0:>{2}}\n", "|", PRE_INDENTATION, 4);
         }
-        fmt::print("{0:>{1}}\n", "---", PRE_INDENTATION + 3);
+        std::print("{0:>{1}}\n", "---", PRE_INDENTATION + 3);
     }
 
     template<typename CircuitConfig, typename NTCConfig, uint8_t AdcResolution>
     constexpr void dump()
     {
-        fmt::print("{4:.1f}V{0:-^{1}}\n{2:>{3}}\n{2:>{3}}\n{2:>{3}}\n", "", 15, "|", INDENTATION_OFFSET, CircuitConfig::SUPPLY_VOLTAGE());
+        std::print("{4:.1f}V{0:-^{1}}\n{2:>{3}}\n{2:>{3}}\n{2:>{3}}\n", "", 15, "|", INDENTATION_OFFSET, CircuitConfig::SUPPLY_VOLTAGE());
         if constexpr (NTCConfig::PULL_DOWN) {
             resistance(CircuitConfig::PRE_RESISTANCE);
         } else {
             resistance(NTCConfig::RESISTANCE, NTC);
         }
 
-        fmt::print("{1:>{0}}\n{1:>{0}} {2:-^{0}}-> {3} Bit ADC\n{1:>{0}}\n", INDENTATION_OFFSET, "|", "", AdcResolution);
+        std::print("{1:>{0}}\n{1:>{0}} {2:-^{0}}-> {3} Bit ADC\n{1:>{0}}\n", INDENTATION_OFFSET, "|", "", AdcResolution);
 
         if constexpr (NTCConfig::PULL_DOWN) {
             resistance(NTCConfig::RESISTANCE, NTC);
@@ -191,7 +216,7 @@ namespace Draw {
             resistance(CircuitConfig::PRE_RESISTANCE);
         }
 
-        fmt::print("{2:>{1}}\n{2:>{1}}\n{2:>{1}}\n{0:-^{3}}\n", "", INDENTATION_OFFSET, "|", 19);
+        std::print("{2:>{1}}\n{2:>{1}}\n{2:>{1}}\n{0:-^{3}}\n", "", INDENTATION_OFFSET, "|", 19);
     }
 }// namespace Draw
 }// namespace NTC

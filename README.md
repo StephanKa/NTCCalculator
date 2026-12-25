@@ -6,6 +6,7 @@
 ## General
 
 This repository shows a simple sampling point calculator for NTC's which will be executed during compile time.
+The project requires CMake 4.0 or newer and defaults to the C++23 language standard.
 
 ## Examples
 
@@ -36,7 +37,7 @@ struct NTCConfig
     static constexpr auto REF_TEMPERATURE = Temperature(25.0f); // reference temperature (see datasheet)
     static constexpr auto RESISTANCE = Ohm(10000.0f); // describes the NTC at defined REF_TEMPERATURE
     static constexpr float B_CONSTANT = {4100.0f}; // see datasheet for beta constant
-    static constexpr bool PullDown = {true}; // defines if the NTC is pull-up <false> or pull-down <true>
+    static constexpr bool PULL_DOWN = {true}; // defines if the NTC is pull-up <false> or pull-down <true>
 };
 ```
 
@@ -117,10 +118,10 @@ constexpr auto CONVERSION = [](auto value) { return static_cast<float>(value) * 
 int main()
 {
     constexpr auto NTC_POINTS = NTC::samplingPointCalculator<CircuitConfig, NTCConfig, ADC_RESOLUTION>();
-    fmt::print("Count: {0}\n", CircuitConfig::COUNT);
+    std::print("Count: {}\n", CircuitConfig::COUNT);
     for (const auto& t : NTC_POINTS)
     {
-        fmt::print("{0} - {1}mV\n", t, CONVERSION(t));
+        std::print("{} - {}mV\n", t, CONVERSION(t));
     }
 
     // dump the circuit as ASCII
